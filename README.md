@@ -124,6 +124,15 @@ npm run start:mock   # no backend, sap-fe-mockserver with localService/
 
 ---
 
+## Application links
+
+- `/apps/threats` opens the elementary threats section of the catalog.
+- `/apps/risk` is a new shortcut to the project list. Choose a project to work on its risks.
+
+The ISO 27001 template had no dedicated application entry. No ISO 27001 route or control mapping is implied.
+
+The backend accepts GET with or without a trailing slash and discards incoming query parameters. The AppRouter requires the XSUAA Viewer scope. Backend access follows the existing authentication configuration. To check the links, run `dub build` and `python3 tests/entry_links.py` from `backend/`. The test uses an in-memory server bound to loopback with token authentication enabled.
+
 ## Command line interface
 
 ```bash

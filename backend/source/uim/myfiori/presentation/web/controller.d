@@ -64,6 +64,11 @@ class DWebController {
 
   void register(URLRouter r) {
     r.get("/", (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/web"); });
+    // Fixed bookmarks only. Authentication and authorization remain on the canonical pages.
+    foreach (path; ["/apps/threats", "/apps/threats/"])
+      r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/web/catalog?section=threats"); });
+    foreach (path; ["/apps/risk", "/apps/risk/"])
+      r.get(path, (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect("/web"); });
     // login / logout / first-run setup
     r.get("/login", &loginPage);
     r.post("/login", &login);
@@ -218,6 +223,11 @@ class DWebController {
   }
 
   private void catalog(HTTPServerRequest req, HTTPServerResponse res, ref PageContext ctx) @trusted {
+    // Carry the section through login. URL fragments never reach the server.
+    if (req.query.get("section", "") == "threats") {
+      res.redirect("/web/catalog#threats");
+      return;
+    }
     auto modules = _app.catalog.modules;
     CatalogRequirementDto[][string] requirementsByModule;
     foreach (m; modules) requirementsByModule[m.code] = _app.catalog.requirementsOf(m.code);
