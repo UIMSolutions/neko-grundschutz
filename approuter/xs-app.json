@@ -7,6 +7,19 @@
   },
   "routes": [
     {
+      "source": "^/apps/(threats|risk)/?$",
+      "target": "/apps/$1",
+      "destination": "grundschutz-backend",
+      "httpMethods": [
+        "GET"
+      ],
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
       "source": "^/odata/(.*)$",
       "target": "/odata/$1",
       "destination": "grundschutz-backend",
