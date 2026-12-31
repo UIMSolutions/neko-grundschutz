@@ -1,0 +1,10 @@
+pool,legacyClass,candidateKinds,decision
+bsi_applications,DBSIApplication,application,candidate
+bsi_department,DBSIDepartment,,manual
+bsi_information,DBSIInformation,,manual
+bsi_information_domain,DBSIInformationDomain,,manual
+bsi_network,DBSINetwork,network,candidate
+bsi_organization,DBSIOrganization,,manual
+bsi_person,DBSIPerson,,manual
+bsi_process,DBSIProcess,businessProcess,candidate
+bsi_system,DBSISystem,itSystem|icsSystem|iotSystem,classify
