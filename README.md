@@ -1,5 +1,7 @@
 # BSI IT-Grundschutz – Project Management
 
+[Migration from uim-grundschutz](docs/uim-grundschutz/README.md) · [Legacy pool mapping](docs/uim-grundschutz/pools.csv)
+
 Manage **BSI IT-Grundschutz** projects (security concepts per BSI-Standard 200-2 and
 risk analyses per BSI-Standard 200-3) with:
 
