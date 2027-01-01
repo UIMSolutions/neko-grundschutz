@@ -37,6 +37,12 @@ jobs:
           bsi_applications,03,app-1,$project,Inventory,application,,normal,normal,normal,
           EOF
           cp "$tmp/store.json" "$tmp/before.json"
+          cp "$tmp/ledger.csv" "$tmp/mixed.csv"
+          echo "bsi_person,01,,$project,Private Name,,,,,," >> "$tmp/mixed.csv"
+          "${cli[@]}" legacy-review --project "$project" --input "$tmp/mixed.csv" > "$tmp/review.json"
+          jq -e '.manual == 1 and .candidates == 3 and .duplicateRows == 0 and
+                 .records[3].sourceId == "01" and (.records[3] | has("name") | not)' "$tmp/review.json"
+          cmp "$tmp/before.json" "$tmp/store.json"
           "${cli[@]}" legacy-preview --project "$project" --input "$tmp/ledger.csv" > "$tmp/out.csv"
           cmp "$tmp/before.json" "$tmp/store.json"
           "${cli[@]}" import targetObjects --input "$tmp/out.csv" --format csv --mode create

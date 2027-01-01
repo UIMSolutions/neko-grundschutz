@@ -22,6 +22,21 @@ The separate structure analysis classes contain a building candidate (`building`
 The source manifest declares MIT while the repository LICENSE contains Apache-2.0. Preserve the original notices and clarify the applicable terms before reusing code. No legacy implementation or old DUB dependency is bundled here.
 
 
+## Review a mixed inventory
+
+Run `grundschutz legacy-review --project project-1 --input inventory.csv` with
+the header below. Supply one source installation and one existing project per
+file. Only sourceId and projectId are required for each row. Leave uncertain
+fields empty, retaining the delimiters. A missing pool is reported as unknown.
+
+The JSON report lists the source key, 1-based data record, pool decision,
+candidate kinds and review action. It omits names, descriptions and assessment
+text. Treat the remaining identifiers as sensitive. Decision counts include
+all rows. The separate duplicateRows counter includes every occurrence of a
+repeated (pool, sourceId) pair. Resolve these before preparing the ledger.
+A successful review command means the report was generated. Only the subsequent
+preview validates target IDs, classifications and protection levels.
+
 ## Preview a reviewed ledger
 
 Use one UTF-8 comma-separated file per source system and project. Keep the

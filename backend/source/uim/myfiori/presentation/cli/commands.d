@@ -75,6 +75,7 @@ Reporting & catalog
 
 Import / export (entities: projects, targetObjects, requirements, risks; export also modules, threats)
   export <entity> [--format csv|json] [--project ID] [--delimiter comma|semicolon|tab] [--output FILE]
+  legacy-review --project ID --input FILE     classify a mixed ledger and print a JSON review report
   legacy-preview --project ID --input FILE    validate a reviewed ledger and print targetObjects CSV
   import <entity> --input FILE [--format auto|csv|json] [--mode create|upsert|skip] [--dry-run]
                   [--project ID]           assign target objects to / restrict rows to this project
@@ -136,6 +137,7 @@ class DCommandLine {
         case "backup": backup(a); return 0;
         case "restore": return restore(a);
         case "export": exportCommand(a); return 0;
+        case "legacy-review": legacyReview(a); return 0;
         case "legacy-preview": return legacyPreview(a);
         case "import": return importCommand(a);
         default: throw new BadRequestException("Unknown command '" ~ a.positional[0] ~ "' (see 'grundschutz help')");
@@ -348,6 +350,16 @@ class DCommandLine {
     auto delimiter = a.opt("delimiter", ",");
     output(a, _app.exchange.exportEntities(entity, a.opt("format", "json"),
         a.flag("project") ? resolveProject(a.opt("project")) : "", delimiterOf(delimiter)));
+  }
+
+  private void legacyReview(CliArgs a) {
+    import uim.myfiori.application.services.legacy : reviewLegacyObjects;
+    if (a.flag("output"))
+      throw new BadRequestException("legacy-review writes JSON to stdout only");
+    auto projectId = a.required("project");
+    _app.projects.get(projectId);
+    auto report = reviewLegacyObjects(input(a), projectId);
+    printJsonValue(() @trusted { return serializeToJson(report); }());
   }
 
   private int legacyPreview(CliArgs a) {
