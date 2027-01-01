@@ -1,0 +1,47 @@
+name: Grundschutz backend
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ldc-latest, dmd-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ${{ matrix.compiler }}
+      - run: bash backend/build/test.sh
+      - run: dub build --compiler="$DC"
+        working-directory: backend
+      - name: Preview a ledger against a disposable project
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cli=(build/bin/grundschutz --data "$tmp/store.json")
+          project=$("${cli[@]}" project create --name Example --scope Lab --owner Owner --json | jq -er .ID)
+          cat > "$tmp/ledger.csv" <<EOF
+          pool,sourceId,ID,projectId,name,kind,description,confidentiality,integrity,availability,protectionRationale
+          bsi_process,01,proc-1,$project,Receiving,businessProcess,,normal,normal,normal,
+          bsi_network,02,net-1,$project,LAN,network,,normal,normal,normal,
+          bsi_applications,03,app-1,$project,Inventory,application,,normal,normal,normal,
+          EOF
+          cp "$tmp/store.json" "$tmp/before.json"
+          "${cli[@]}" legacy-preview --project "$project" --input "$tmp/ledger.csv" > "$tmp/out.csv"
+          cmp "$tmp/before.json" "$tmp/store.json"
+          "${cli[@]}" import targetObjects --input "$tmp/out.csv" --format csv --mode create
+          "${cli[@]}" object list --json | jq -e 'map(.ID) | sort == ["app-1", "net-1", "proc-1"]'
+          if "${cli[@]}" legacy-preview --project "$project" --input "$tmp/ledger.csv" > "$tmp/rejected.csv"; then
+            exit 1
+          fi
+          test ! -s "$tmp/rejected.csv"

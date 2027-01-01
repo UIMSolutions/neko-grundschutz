@@ -20,3 +20,33 @@ The separate structure analysis classes contain a building candidate (`building`
 4. Compare the resulting project export with the ledger. Reassess requirements and risks in their own workflows. An object mapping does not establish compliance.
 
 The source manifest declares MIT while the repository LICENSE contains Apache-2.0. Preserve the original notices and clarify the applicable terms before reusing code. No legacy implementation or old DUB dependency is bundled here.
+
+
+## Preview a reviewed ledger
+
+Use one UTF-8 comma-separated file per source system and project. Keep the
+original ledger for reconciliation. The first two columns identify the source
+within that scope. Assign a unique target ID explicitly. Example:
+
+```csv
+pool,sourceId,ID,projectId,name,kind,description,confidentiality,integrity,availability,protectionRationale
+bsi_system,0007,asset-7,project-1,Controller,icsSystem,,normal,high,normal,Production dependency
+```
+
+With the full ID of an existing project, run this against a disposable copy
+of the data. Use a fresh output path to avoid truncating an existing file.
+
+```sh
+grundschutz legacy-preview --project project-1 --input reviewed.csv > preview.csv
+grundschutz import targetObjects --input preview.csv --format csv --mode create --dry-run
+```
+
+The preview checks the entire ledger against the embedded pool mapping and
+runs the existing create-only import with rollback. It writes target CSV only
+after success. Keep manual and ambiguous cases in a separate review queue.
+Do not use the project override when importing the reviewed CSV. Review IDs
+and take a backup before explicitly committing via the normal import command.
+
+For manual ownership reconciliation, use the existing
+[UIM Domains identity types](https://github.com/UIMSolutions/uim-domains/tree/1d116edd27cdb7f3712047b824d0da4dc6f9db92/packages/domain/source/uim/domains/domain/types/ids)
+in downstream adapters. Preserve tenant and organization context separately.

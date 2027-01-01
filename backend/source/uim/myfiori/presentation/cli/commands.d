@@ -75,6 +75,7 @@ Reporting & catalog
 
 Import / export (entities: projects, targetObjects, requirements, risks; export also modules, threats)
   export <entity> [--format csv|json] [--project ID] [--delimiter comma|semicolon|tab] [--output FILE]
+  legacy-preview --project ID --input FILE    validate a reviewed ledger and print targetObjects CSV
   import <entity> --input FILE [--format auto|csv|json] [--mode create|upsert|skip] [--dry-run]
                   [--project ID]           assign target objects to / restrict rows to this project
     imports are all-or-nothing; all business rules apply
@@ -135,6 +136,7 @@ class DCommandLine {
         case "backup": backup(a); return 0;
         case "restore": return restore(a);
         case "export": exportCommand(a); return 0;
+        case "legacy-preview": return legacyPreview(a);
         case "import": return importCommand(a);
         default: throw new BadRequestException("Unknown command '" ~ a.positional[0] ~ "' (see 'grundschutz help')");
       }
@@ -346,6 +348,18 @@ class DCommandLine {
     auto delimiter = a.opt("delimiter", ",");
     output(a, _app.exchange.exportEntities(entity, a.opt("format", "json"),
         a.flag("project") ? resolveProject(a.opt("project")) : "", delimiterOf(delimiter)));
+  }
+
+  private int legacyPreview(CliArgs a) {
+    import uim.myfiori.application.services.legacy : prepareLegacyObjects;
+    if (_json || a.flag("output"))
+      throw new BadRequestException("legacy-preview writes CSV to stdout only");
+    auto projectId = a.required("project");
+    auto csv = prepareLegacyObjects(input(a), projectId);
+    auto report = _app.exchange.importEntities("targetObjects", "csv", csv, "create", true, projectId);
+    if (report.failed) throw new ValidationException(report.issues[0].message);
+    print(csv);
+    return 0;
   }
 
   private int importCommand(CliArgs a) {
