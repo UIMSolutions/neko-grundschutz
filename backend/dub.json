@@ -7,7 +7,7 @@
   "targetPath": "build/bin",
   "sourcePaths": ["source"],
   "importPaths": ["source"],
-  "stringImportPaths": ["views"],
+  "stringImportPaths": ["views", "../docs/uim-grundschutz"],
   "dependencies": {
     "vibe-d": "~>0.10.3",
     "openssl": "~>3.4.0"
